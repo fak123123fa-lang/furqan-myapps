@@ -18,13 +18,16 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/pos
           cp pos/index.html pos/icon-192.png pos/icon-512.png pos/manifest.json android/app/src/main/assets/pos/
+      - name: Keystore
+        working-directory: android
+        run: keytool -genkeypair -keystore rel.jks -storepass furqanpos -keypass furqanpos -alias furqan -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Furqan, O=Alfurqan, C=IQ"
       - name: Build
         working-directory: android
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
       - name: Publish APK to repo
         run: |
           mkdir -p download
-          cp android/app/build/outputs/apk/debug/app-debug.apk download/furqan-pos.apk
+          cp android/app/build/outputs/apk/release/app-release.apk download/furqan-pos.apk
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add download/furqan-pos.apk
