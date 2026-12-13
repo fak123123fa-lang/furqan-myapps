@@ -236,6 +236,54 @@ td.l{text-align:start}
 .rcp-f{text-align:center;font-size:11.5px;color:#9aa3b2;margin-top:12px}
 .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border-radius:14px;padding:16px 8px;cursor:pointer;font-weight:700;font-size:14px;text-align:center}
+
+/* ===== تحسينات التصميم الاحترافي ===== */
+:root{--bg:#eef1f6;--ink:#141b26;--mute:#71809a;--line:#e9edf3;
+  --sh:0 2px 8px rgba(18,28,45,.05),0 10px 26px rgba(18,28,45,.06);--sh-sm:0 1px 4px rgba(18,28,45,.07);--r:20px}
+body{-webkit-font-smoothing:antialiased}
+.app{padding-bottom:104px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(140deg,#0b5f58,#0f766e 45%,#14b8a6);padding:22px 18px 72px;border-radius:0 0 30px 30px;box-shadow:0 10px 30px rgba(15,118,110,.22)}
+.hero::after{content:"";position:absolute;top:-70px;inset-inline-end:-50px;width:220px;height:220px;background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);pointer-events:none}
+.hero-top,.sum,.wrap,.chips,.cust,.nav-in{position:relative;z-index:1}
+.hero h1{font-size:23px;letter-spacing:-.3px}
+.hero small{opacity:.9;font-weight:500}
+.icon-btn{background:rgba(255,255,255,.16);border-radius:13px}
+.sum{margin:-54px 14px 0;padding:18px;border-radius:22px;box-shadow:var(--sh);border:1px solid rgba(255,255,255,.7)}
+.sum-main .lbl{font-size:12px;font-weight:600}
+.sum-main .big{font-size:30px;letter-spacing:-.6px}
+.bar{height:10px;background:#e9edf3;border-radius:10px}
+.bar i{background:linear-gradient(90deg,#14b8a6,#0f766e)}
+.grid3{gap:9px;margin-top:14px}
+.mini{background:linear-gradient(180deg,#fafbfd,#f1f4f9);border:1px solid var(--line);border-radius:14px;padding:11px 6px 9px;position:relative}
+.mini b{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.mini span{font-size:11px;font-weight:600;margin-top:1px}
+.mini::before{content:"";position:absolute;top:11px;inset-inline-start:11px;width:7px;height:7px;border-radius:50%}
+.mini:nth-child(1)::before{background:#64748b}.mini:nth-child(2)::before{background:var(--grn)}.mini:nth-child(3)::before{background:var(--red)}
+.search{border-radius:15px;box-shadow:var(--sh-sm);border:1px solid var(--line)}
+.chip{box-shadow:var(--sh-sm);border-color:transparent;font-weight:600;padding:8px 15px}
+.chip em{background:rgba(0,0,0,.05);border-radius:20px;padding:1px 7px;margin-inline-start:6px;font-size:12px;opacity:1}
+.chip.on em{background:rgba(255,255,255,.22)}
+.row-between h3{font-size:14px;font-weight:800;color:var(--ink)}
+.cust{position:relative;padding:14px 16px 13px;border-radius:18px;box-shadow:var(--sh-sm);border:1px solid var(--line);overflow:hidden;transition:box-shadow .2s,transform .1s;margin-bottom:11px}
+.cust::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--pri2)}
+.cust.s-late::before{background:var(--red)}.cust.s-soon::before{background:var(--amb)}.cust.s-active::before{background:var(--pri2)}.cust.s-done::before{background:var(--grn)}
+.cust:active{transform:scale(.995);box-shadow:var(--sh)}
+.c-top>div:nth-child(2){flex:1;min-width:0}
+.av{border-radius:14px;box-shadow:0 4px 10px rgba(18,28,45,.15);font-size:18px}
+.c-name{font-size:16px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-sub{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-amt{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end;flex-shrink:0;padding-inline-start:8px}
+.c-amt .ml{font-size:10.5px;color:var(--mute);font-weight:600}
+.c-amt b{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.badge{font-size:11px;padding:3px 10px;font-weight:700}
+.prow{display:flex;align-items:center;gap:9px;margin-top:11px}
+.prow .bar{flex:1;height:7px;margin-top:0}
+.prow .pct{font-size:11px;font-weight:800;color:var(--pri);min-width:36px;text-align:end}
+.c-foot{margin-top:9px;font-size:12px;font-weight:500}
+.c-foot span:last-child{font-weight:700;color:var(--ink)}
+.nav{box-shadow:0 -4px 20px rgba(18,28,45,.06)}
+.nav .add{border-radius:19px;box-shadow:0 10px 24px rgba(15,118,110,.45)}
+.brand{font-size:11px;letter-spacing:.2px;padding-top:20px}
 </style>
 </head>
 <body>
@@ -445,13 +493,13 @@ function renderList(){
         <option value="new" ${S.sort==='new'?'selected':''}>الأحدث</option>
       </select></div>
     ${list.length?list.map(({c,k})=>`
-      <button class="cust" onclick="go('detail','${c.id}')">
+      <button class="cust s-${k.status}" onclick="go('detail','${c.id}')">
         <div class="c-top">
           <div class="av" style="background:${colorOf(c.name)}">${esc(c.name.trim()[0]||'؟')}</div>
           <div style="min-width:0"><div class="c-name">${esc(c.name)}</div><div class="c-sub">${esc(c.item||c.phone||'')}</div></div>
-          <div class="c-amt"><b style="color:${k.remain?'var(--red)':'var(--grn)'}">${fmt(k.remain)}</b>${badge(c)}</div>
+          <div class="c-amt"><span class="ml">${k.remain?'متبقٍ':'الحالة'}</span><b style="color:${k.remain?'var(--red)':'var(--grn)'}">${fmt(k.remain)}</b>${badge(c)}</div>
         </div>
-        <div class="bar" style="height:6px"><i style="width:${k.pct}%"></i></div>
+        <div class="prow"><div class="bar"><i style="width:${k.pct}%"></i></div><span class="pct">${Math.round(k.pct)}%</span></div>
         <div class="c-foot"><span>واصل ${fmt(k.paid)} من ${fmt(k.total)}${(c.photos||[]).length?' • 📎 '+c.photos.length:''}</span><span>${k.status==='done'?'تم التسديد':k.nextDue?'القسط القادم: '+dShort(k.nextDue):''}</span></div>
       </button>`).join(''):`<div class="empty"><div class="ill">📒</div>${S.customers.length?'لا توجد نتائج':'الدفتر فارغ<br>اضغط زر <b>+</b> بالأسفل لإضافة أول زبون'}</div>`}
     <div class="brand">مؤسسة الفرقان البرمجية — رصانة، دقة، أمان</div>
