@@ -430,6 +430,7 @@ V.short=()=>{const L=S.products.filter(p=>!p.svc&&p.qty<=(p.min??S.settings.min)
 V.set=()=>{const s=S.settings;return `<form class="card" id="setf"><h2>بيانات المحل</h2>
  ${[{k:'shop',l:'اسم المحل',val:s.shop},{k:'phone',l:'رقم الهاتف',val:s.phone},{k:'addr',l:'العنوان',val:s.addr},{k:'note',l:'عبارة أسفل الوصل',val:s.note},{k:'open',l:'رصيد الخزينة الافتتاحي',type:'num',val:s.open},{k:'min',l:'حد النواقص الافتراضي',type:'num',val:s.min}].map(field).join('')}
  <button class="btn pri" style="width:100%">حفظ الإعدادات</button></form>
+ ${(window.SunmiPrinter&&window.SunmiPrinter.pickPrinter)?`<div class="card"><h2>الطابعة</h2><p style="margin:0 0 10px;color:var(--mut);font-size:14px">اربط طابعة البلوتوث من إعدادات الهاتف أولاً، ثم اخترها هنا.</p><button type="button" class="btn" style="width:100%" data-a="pickPrinter">🖨️ اختيار طابعة البلوتوث</button></div>`:''}
  <div class="card"><h2>النسخ الاحتياطي</h2><p style="margin:0 0 10px;color:var(--mut);font-size:14px">بياناتك تُحفظ تلقائياً في حسابك. للاحتياط انسخ نسخة كاملة واحفظها في ملاحظات الهاتف أو أرسلها لنفسك.</p>
  <div class="row"><button class="btn sp" data-a="backup">نسخ نسخة احتياطية</button><label class="btn sp" style="display:grid;place-items:center;margin:0;color:var(--ink);cursor:pointer">استرجاع من ملف<input type="file" id="rf" accept=".json,.txt,application/json,text/plain" hidden></label><button class="btn sp" data-a="restorePaste">استرجاع بلصق النص</button></div></div>
  <div class="card"><h2>أخرى</h2><div class="row"><button class="btn sp" data-a="sample">تحميل أصناف تجريبية</button><button class="btn danger sp" data-a="wipe">مسح كل البيانات</button></div></div>
@@ -464,6 +465,7 @@ const A={
  openInv:d=>{const i=allInv().find(x=>x.id===d.id);if(i)receipt(i)},
  printRec:(d,b)=>{if(window.SunmiPrinter&&d.id){const inv=allInv().find(x=>x.id===d.id);if(inv){sunmiPrint(recText(inv));return}}const o=b.closest('.ov');o.classList.add('pr');try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}setTimeout(()=>o.classList.remove('pr'),500)},
  copyRec:d=>copy(recText(allInv().find(x=>x.id===d.id))),
+ pickPrinter:()=>{try{const r=window.SunmiPrinter.pickPrinter();if(r)toast(r)}catch(e){}},
  delInv:(d,b)=>ask('إلغاء الفاتورة وإرجاع الكميات للمخزن؟',()=>{b.closest('.ov')?.remove();delInv(d.id)},'إلغاء الفاتورة'),
  cashMove:d=>form(d.v==='in'?'إيداع في الخزينة':'سحب من الخزينة',[{k:'a',l:'المبلغ',type:'num',req:1},{k:'note',l:'البيان',ph:d.v==='in'?'مثلاً: رأس مال':'مثلاً: سحب شخصي'},{k:'d',l:'التاريخ',type:'date',val:ld()}],x=>{if(x.a<=0)return false;S.cash.push({id:uid(),type:d.v,a:x.a,note:x.note,d:x.d||ld()});save('cash');render()}),
  newExp:()=>form('مصروف جديد',[{k:'cat',l:'النوع',type:'select',opts:EXPC,val:EXPC[0]},{k:'a',l:'المبلغ',type:'num',req:1},{k:'note',l:'ملاحظة'},{k:'d',l:'التاريخ',type:'date',val:ld()}],x=>{if(x.a<=0)return false;S.expenses.push({id:uid(),cat:x.cat,a:x.a,note:x.note,d:x.d||ld()});save('expenses');render()}),
