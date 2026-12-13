@@ -14,7 +14,7 @@
 <script>
 (function(){
 var KEY='furqan-pos',ENC={"s": "KudtUv6q5MScFfohz8+xBg==", "i": "NfbnqIvBcwCWaLxw", "c": "8Jr466YQKEVT49mtwJ5cbLZo4BI25fWdxrYIHkF9P+fN3yx0gs+U7K2JPJK5W3fjaq3/Yfhb3B0dRmjuzWLcUAX4z0ZrF2CsRFxxghM97OLNpOYVDunA5NaokXDlbLd6ZHQSuE9mhiZJca84ijw8EMRptKl8cgvv6MD2ssvzZnyY1J4tJaMY3PiNTm9uhRIRBbHpuZcf1ldZK3GyB+6svegKqUDa8jQUyWp4OAm0gpuhpoZek2MJ5jNHhKLIzf8KrbtVcEUPGP5yZwG0tnbq8GzOXM4QqkWb4aANRa3StFOyMktGC5yOJLvmNOnnEwRcnc2TZu9U7Rf6rMiejD/eE5teDvXMkQXC8Sjct92uMJ8yKkEofNSVaDtIIEn/pbxUft6zzuFbaRm8HkKxjVSR7E8UxRkj1pR/pDeqFF3p0nM8u8U6APn7KIcYonjLxHNQWmzuKpdwpA39eysGleDRhBd9yIN4oEhCvWx3shVz8E6+vDqUN4remt0hLZ3ZPWyR4J9OlqxoazB4t2j4qJvNTPYBNk0FS/axif44pfJXdXNAgphjjm/wmbNA55vpflGud5+yid0stoDJSdrakA8PGsfmFSfGPoIZv0bg7wFo5+Eu7T9FoksdEIhJwferq0S8zyJ6/VplYixS7HI9G7BvRy2GJqu3SuOGkgGiHQUQKJcEGQMOen+tsjyjo5Wh0FV4"};
-var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/FurqanPOS/.test(navigator.userAgent);
 var dp=null;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;show();});
@@ -310,6 +310,12 @@ function saveInv(){const m=mode(),c=carts[m];c.lines=c.lines.filter(l=>l.q>0);if
  if(pay==='inst'){const mo=+c.months||6;S.plans.push({id:uid(),inv:inv.id,cust:c.cust,total,down:paid,months:mo,monthly:Math.ceil((total-paid)/mo/250)*250,start:c.start||addM(ld(),1),d:d.slice(0,10)});keys.push('plans')}
  save(...keys);carts[m]={...carts[m],lines:[],cust:'',disc:0,paid:'',down:'',note:'',pay:'cash',start:''};
  if(ckW){ckW.remove();ckW=null}ui.q='';render();receipt(inv)}
+function sunmiPrint(text){try{const W=384,pad=6,fs=22,lh=30;const c=document.createElement('canvas');const x=c.getContext('2d');
+ x.font=`600 ${fs}px Tahoma, Arial, sans-serif`;const lines=[];
+ for(const raw of String(text).split('\n')){let cur='';for(const w of raw.split(' ')){const t=cur?cur+' '+w:w;if(x.measureText(t).width>W-pad*2&&cur){lines.push(cur);cur=w}else cur=t}lines.push(cur)}
+ c.width=W;c.height=lines.length*lh+40;x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.fillStyle='#000';x.font=`600 ${fs}px Tahoma, Arial, sans-serif`;x.direction='rtl';x.textAlign='right';x.textBaseline='top';
+ lines.forEach((l,i)=>{if(/^-+$/.test(l)){x.fillRect(pad,i*lh+14,W-pad*2,2)}else x.fillText(l,W-pad,i*lh+10)});
+ const r=window.SunmiPrinter.printImage(c.toDataURL('image/png').split(',')[1]);toast(r==='ok'?'🖨️ جاري الطباعة':'الطابعة: '+r)}catch(e){toast('خطأ بالطباعة: '+e.message)}}
 function recText(i){const s=S.settings;const pn=i.t==='s'?cust(i.party):sup(i.party);
  let t=`${s.shop}${s.phone?'\n'+s.phone:''}${s.addr?'\n'+s.addr:''}\n${i.t==='s'?'فاتورة بيع':'فاتورة شراء'} رقم ${i.no}\n${i.d}\n${pn?(i.t==='s'?'الزبون: ':'المورد: ')+pn.name+'\n':''}------------------\n`;
  t+=i.items.map(l=>`${l.n}\n  ${F(l.q)} × ${F(l.pr)} = ${F(l.q*l.pr)}`).join('\n');
@@ -318,7 +324,7 @@ function recText(i){const s=S.settings;const pn=i.t==='s'?cust(i.party):sup(i.pa
  if(i.note)t+='\nملاحظة: '+i.note;if(i.t==='s'&&s.note)t+='\n'+s.note;return t}
 function receipt(i){const t=recText(i);const pn=i.t==='s'?cust(i.party):sup(i.party);const link=pn?waLink(pn.phone,t):'';
  modal(`<h3>تم حفظ الفاتورة رقم ${i.no}</h3><div class="rec"><pre style="white-space:pre-wrap;margin:0;font:inherit">${esc(t)}</pre></div>
- <div class="row" style="margin-top:12px"><button class="btn pri sp" data-a="printRec">طباعة</button><button class="btn" data-a="copyRec" data-id="${i.id}">نسخ الوصل</button>${link?`<a class="btn ok" style="display:grid;place-items:center;text-decoration:none" href="${link}" target="_blank" rel="noopener">إرسال واتساب</a>`:''}<button class="btn" data-a="close">إغلاق</button></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri sp" data-a="printRec" data-id="${i.id}">طباعة</button><button class="btn" data-a="copyRec" data-id="${i.id}">نسخ الوصل</button>${link?`<a class="btn ok" style="display:grid;place-items:center;text-decoration:none" href="${link}" target="_blank" rel="noopener">إرسال واتساب</a>`:''}<button class="btn" data-a="close">إغلاق</button></div>
  <div class="row" style="margin-top:8px"><button class="btn sm danger" data-a="delInv" data-id="${i.id}">إلغاء هذه الفاتورة</button></div>`)}
 function delInv(id){for(const k in S.inv){const ix=S.inv[k].findIndex(i=>i.id===id);if(ix<0)continue;const i=S.inv[k][ix];
  for(const l of i.items){const p=prod(l.p);if(!p||p.svc)continue;p.qty+=i.t==='s'?l.q:-l.q}
@@ -456,7 +462,7 @@ const A={
  delPay:d=>ask('حذف هذه الدفعة؟',()=>{S.pays=S.pays.filter(p=>p.id!==d.id);save('pays');render()},'حذف'),
  planOne:d=>planOne(d.id),
  openInv:d=>{const i=allInv().find(x=>x.id===d.id);if(i)receipt(i)},
- printRec:(d,b)=>{const o=b.closest('.ov');o.classList.add('pr');try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}setTimeout(()=>o.classList.remove('pr'),500)},
+ printRec:(d,b)=>{if(window.SunmiPrinter&&d.id){const inv=allInv().find(x=>x.id===d.id);if(inv){sunmiPrint(recText(inv));return}}const o=b.closest('.ov');o.classList.add('pr');try{window.print()}catch(e){toast('الطباعة غير متاحة هنا')}setTimeout(()=>o.classList.remove('pr'),500)},
  copyRec:d=>copy(recText(allInv().find(x=>x.id===d.id))),
  delInv:(d,b)=>ask('إلغاء الفاتورة وإرجاع الكميات للمخزن؟',()=>{b.closest('.ov')?.remove();delInv(d.id)},'إلغاء الفاتورة'),
  cashMove:d=>form(d.v==='in'?'إيداع في الخزينة':'سحب من الخزينة',[{k:'a',l:'المبلغ',type:'num',req:1},{k:'note',l:'البيان',ph:d.v==='in'?'مثلاً: رأس مال':'مثلاً: سحب شخصي'},{k:'d',l:'التاريخ',type:'date',val:ld()}],x=>{if(x.a<=0)return false;S.cash.push({id:uid(),type:d.v,a:x.a,note:x.note,d:x.d||ld()});save('cash');render()}),
