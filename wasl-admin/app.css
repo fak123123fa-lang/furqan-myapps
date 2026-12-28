@@ -139,3 +139,8 @@ dialog.view video{height:calc(100% - 96px)}
 .gbar{position:sticky;bottom:0;display:flex;gap:10px;background:var(--panel);padding:10px 0}.gbar button{flex:1;min-height:48px}
 .spin svg{animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(-360deg)}}
 .nw{border-top:1px solid var(--line);margin-top:16px;padding-top:8px}#fur .row{border-radius:14px;background:var(--soft);margin-top:12px}
+
+.main .bub p:not(.big):not(.gone),.main .bub a{font-size:var(--fs,16px)}
+.lk{font-weight:600;margin:14px 0 6px}.sws{display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:none}.sws button{flex:1 0 66px;padding:6px 4px;display:grid;justify-items:center;gap:5px;font-size:14px;border-radius:14px}.sws i{width:46px;height:46px;border-radius:50%;font-style:normal}.sws .pt{border-radius:12px;background-color:var(--soft);display:grid;place-items:center;font-weight:600}.sws .on{outline:3px solid var(--gold);background:var(--soft);font-weight:600}
+.sel .b{cursor:pointer;border-radius:14px;padding:3px 40px 3px 4px;position:relative}.sel .b *{pointer-events:none}.sel .b::before{content:'';position:absolute;right:8px;top:50%;width:24px;height:24px;margin-top:-12px;border:2px solid var(--dim);border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:15px}.sel .b.on{background:color-mix(in srgb,var(--brand) 20%,transparent)}.sel .b.on::before{content:'✓';background:var(--brand);border-color:var(--brand);color:#fff}
+#sb{align-items:stretch}#sb b{min-width:34px;text-align:center}
