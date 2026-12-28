@@ -1,0 +1,8 @@
+// The app opens from its saved copy at once and refreshes it in the background. Never stores messages or media.
+const V='wasl-2',F=['./','app.css','app.js','extra.js','live.js','supabase.js','icon-192.png'].concat(/admin/.test(location.pathname)?['admin.js']:[]);
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V+location.pathname).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
+addEventListener('activate',e=>e.waitUntil(clients.claim()));
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
+ e.respondWith(caches.open(V+location.pathname).then(async c=>{const k=e.request.mode==='navigate'?'./':e.request,hit=await c.match(k,{ignoreSearch:true}),net=fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok)c.put(k,r.clone());return r});if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}))});
+addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{if(l.some(c=>c.visibilityState==='visible')&&!/iPhone|iPad|Macintosh/.test(navigator.userAgent))return;return registration.showNotification(d.title||'وصل',{body:d.body||'',tag:(d.ring?'call-':'')+(d.chat||''),renotify:true,requireInteraction:!!d.ring,vibrate:d.ring?[400,200,400,200,400]:[120],icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar',data:{chat:d.chat}})}))});
+addEventListener('notificationclick',e=>{e.notification.close();const chat=e.notification.data?.chat;e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(c=>{if(c[0]){c[0].postMessage({chat});return c[0].focus()}return clients.openWindow('./'+(chat?'?chat='+chat:''))}))});
