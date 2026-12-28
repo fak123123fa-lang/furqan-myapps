@@ -1,8 +1,9 @@
-// The app opens from its saved copy at once and refreshes it in the background. Never stores messages or media.
-const V='wasl-3',F=['./','app.css','app.js','extra.js','live.js','supabase.js','icon-192.png'].concat(/admin/.test(location.pathname)?['admin.js']:[]);
-addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V+location.pathname).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
-addEventListener('activate',e=>e.waitUntil(clients.claim()));
+// Every release is saved whole and opens from the device, with or without a network. Never stores messages.
+const V='2c9fd028b5',ADM=/admin/.test(location.pathname),N='wasl-app:'+location.pathname+':'+V;
+const F=['./','app.css','app.js','extra.js','boost.js','live.js','supabase.js','icon-192.png','f4.woff2','f6.woff2','l4.woff2','h6.woff2','manifest.webmanifest'].concat(ADM?['admin.js']:[]);
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(N).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==N&&(x.startsWith('wasl-app:'+location.pathname+':')||(/^wasl-\d/.test(x)&&x.endsWith(location.pathname)))).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
- e.respondWith(caches.open(V+location.pathname).then(async c=>{const k=e.request.mode==='navigate'?'./':e.request,hit=await c.match(k,{ignoreSearch:true}),net=fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok)c.put(k,r.clone());return r});if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}))});
+ e.respondWith(caches.open(N).then(c=>c.match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})).then(hit=>hit||fetch(e.request)))});
 addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{if(l.some(c=>c.visibilityState==='visible')&&!/iPhone|iPad|Macintosh/.test(navigator.userAgent))return;return registration.showNotification(d.title||'وصل',{body:d.body||'',tag:(d.ring?'call-':'')+(d.chat||''),renotify:true,requireInteraction:!!d.ring,vibrate:d.ring?[400,200,400,200,400]:[120],icon:'icon-192.png',badge:'icon-192.png',dir:'rtl',lang:'ar',data:{chat:d.chat}})}))});
 addEventListener('notificationclick',e=>{e.notification.close();const chat=e.notification.data?.chat;e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(c=>{if(c[0]){c[0].postMessage({chat});return c[0].focus()}return clients.openWindow('./'+(chat?'?chat='+chat:''))}))});
