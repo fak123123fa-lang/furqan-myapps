@@ -138,3 +138,4 @@ dialog.view video{height:calc(100% - 96px)}
 .gh{display:flex;align-items:center;gap:10px}.gh h2{flex:1}.gal button{position:relative}.pk{outline:4px solid var(--gold);outline-offset:-4px}.gal .pk::after{content:'✓';position:absolute;top:6px;inset-inline-end:6px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1a00;font-weight:700;display:grid;place-items:center}
 .gbar{position:sticky;bottom:0;display:flex;gap:10px;background:var(--panel);padding:10px 0}.gbar button{flex:1;min-height:48px}
 .spin svg{animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(-360deg)}}
+.nw{border-top:1px solid var(--line);margin-top:16px;padding-top:8px}#fur .row{border-radius:14px;background:var(--soft);margin-top:12px}

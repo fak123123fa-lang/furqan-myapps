@@ -42,7 +42,7 @@ window.DB={
   async alive(){ const {error}=await sb.auth.getUser(); return !error||!error.status||error.status>=500; },
   previews:()=>rpc('my_chats'),
   async load(){
-    const [s,p,mine,pv,bl]=await Promise.all([sb.from('settings').select('*').single(),sb.from('profiles').select('*').order('name'),sb.from('members').select('chat_id').eq('user_id',me),sb.rpc('my_chats'),sb.from('blocks').select('blocked_id')]);
+    const [s,p,mine,pv,bl]=await Promise.all([sb.from('settings').select('*').single(),sb.rpc('people'),sb.from('members').select('chat_id').eq('user_id',me),sb.rpc('my_chats'),sb.from('blocks').select('blocked_id')]);
     const ids=ok(mine).map(x=>x.chat_id); let chats=[],members=[];
     if(ids.length) [chats,members]=(await Promise.all([sb.from('chats').select('*').in('id',ids).eq('official',false),sb.from('members').select('*').in('chat_id',ids)])).map(ok);
     const has=new Set(chats.map(c=>c.id)); members=members.filter(m=>has.has(m.chat_id));
@@ -81,6 +81,7 @@ window.DB={
   async hide(id){ ok(await sb.from('hidden_messages').insert({user_id:me,message_id:id})); },
   async react(id,emoji){ ok(emoji?await sb.from('reactions').upsert({message_id:id,user_id:me,emoji}):await sb.from('reactions').delete().eq('message_id',id).eq('user_id',me)); },
   async member(chat,o){ ok(await sb.from('members').update(o).eq('chat_id',chat).eq('user_id',me)); },
+  findUser:u=>rpc('find_user',{u}),
   startDirect:u=>rpc('start_direct',{other:u}),
   createGroup:(t,ids)=>rpc('create_group',{t,ids}),
   renameGroup:(c,t)=>rpc('rename_group',{c,t}),
