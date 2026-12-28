@@ -1,5 +1,5 @@
 // Every release is saved whole and opens from the device, with or without a network. Never stores messages.
-const V='41115c57a5',ADM=/admin/.test(location.pathname),N='wasl-app:'+location.pathname+':'+V;
+const V='52c3831b86',ADM=/admin/.test(location.pathname),N='wasl-app:'+location.pathname+':'+V;
 const F=['./','app.css','app.js','extra.js','boost.js','live.js','supabase.js','icon-192.png','f4.woff2','f6.woff2','l4.woff2','h6.woff2','manifest.webmanifest'].concat(ADM?['admin.js']:[]);
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(N).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==N&&(x.startsWith('wasl-app:'+location.pathname+':')||(/^wasl-\d/.test(x)&&x.endsWith(location.pathname)))).map(x=>caches.delete(x)))).then(()=>clients.claim())));
