@@ -145,6 +145,19 @@ let sideV='chats', inArch=false;
 function isMuted(id){ const m=mem(id); return !!(m&&(m.muted||(m.muted_until&&new Date(m.muted_until)>new Date()))); }
 function folders(){ try{ return (JSON.parse(localStorage.getItem('wasl-folders'))||[]).filter(f=>f&&f.name); }catch{ return []; } }
 function saveFolders(f){ try{ localStorage.setItem('wasl-folders',JSON.stringify(f.filter(x=>x&&x.name))); }catch{} }
+const STK='wasl-stk';
+const stickers=()=>{ try{ return JSON.parse(localStorage.getItem(STK))||[]; }catch{ return []; } };
+const saveStk=a=>{ try{ localStorage.setItem(STK,JSON.stringify(a.slice(0,60))); }catch{} };
+function addSticker(m){ if(!m.file_path) return; const a=stickers(); if(a.some(x=>x.file_path===m.file_path)) return toast('محفوظ مسبقاً'); a.unshift({kind:m.kind||'image',file_path:m.file_path,file_name:m.file_name,file_size:m.file_size,meta:m.meta&&{w:m.meta.w,h:m.meta.h,t:m.meta.t}}); saveStk(a); toast('انحفظ كملصق'); }
+function sendSticker(s){ if(!s) return; if(!cur) return toast('افتح محادثة أول'); if(!S.settings.allow_media) return toast(ERR.media_off); dlg.close(); push({kind:s.kind||'image',file_path:s.file_path,file_name:s.file_name||'sticker',file_size:s.file_size,meta:s.meta}); }
+function stickerTray(){ const a=stickers(), th=s=>s.meta&&/^[A-Za-z0-9+/=]+$/.test(s.meta.t||'')?`<img src="data:image/jpeg;base64,${s.meta.t}" alt="">`:`<img data-src="${esc(s.file_path)}" alt="">`;
+  sheet(`<h2>ملصقات و GIF</h2><div class="stk">${a.map((s,i)=>`<button class="sti" data-si="${i}">${th(s)}<i class="sd" data-sd="${i}" aria-label="حذف">×</i></button>`).join('')}<button class="sti add" data-sadd aria-label="إضافة">${ic('plus')}</button></div>${a.length?'':'<p class="empty">احفظ أي صورة أو GIF كملصق من الضغط المطوّل على الصورة بزر «ملصق»، أو أضف وحدة من زر +</p>'}`);
+  media(dlg);
+  $$('#dlg [data-si]').forEach(b=>b.onclick=e=>{ if(e.target.closest('[data-sd]')) return; sendSticker(stickers()[+b.dataset.si]); });
+  $$('#dlg [data-sd]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const a=stickers(); a.splice(+b.dataset.sd,1); saveStk(a); stickerTray(); });
+  const add=$('#dlg [data-sadd]'); if(add) add.onclick=()=>{ dlg.close(); const i=$('#pick'); if(i){ i.setAttribute('accept','image/*'); i.click(); setTimeout(()=>i.removeAttribute('accept'),1000); } else toast('افتح محادثة لإرسال صورة'); };
+}
+
 function inFilter(c){ if(q) return true; if(filter==='all') return true; if(filter==='unread') return (prev(c.id).unread||0)>0; if(filter[0]==='f'){ const x=folders().find(y=>y.id===filter.slice(2)); return x?x.chats.includes(c.id):true; } return c.kind===filter; }
 function muteMenu(at){ const m=mem(at), set=h=>run(async()=>{ if(h===0){ await DB.member(at,{muted:true,muted_until:null}); Object.assign(m,{muted:true,muted_until:null}); } else { const ts=new Date(Date.now()+h*36e5).toISOString(); await DB.member(at,{muted:false,muted_until:ts}); Object.assign(m,{muted:false,muted_until:ts}); } toast('انكتم التنبيه'); list(); });
   menu('<h2>كتم التنبيه</h2>'+act('h1','bell','ساعة')+act('h8','bell','8 ساعات')+act('h24','bell','يوم')+act('h168','bell','أسبوع')+act('h0','bell','حتى ألغيه'),{h1:()=>set(1),h8:()=>set(8),h24:()=>set(24),h168:()=>set(168),h0:()=>set(0)}); }
