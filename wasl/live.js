@@ -42,11 +42,11 @@ window.DB={
   async alive(){ const {error}=await sb.auth.getUser(); return !error||!error.status||error.status>=500; },
   previews:()=>rpc('my_chats'),
   async load(){
-    const [s,p,mine,pv,bl]=await Promise.all([sb.from('settings').select('*').single(),sb.rpc('people'),sb.from('members').select('chat_id').eq('user_id',me),sb.rpc('my_chats'),sb.from('blocks').select('blocked_id')]);
+    const [s,p,mine,pv,bl,st,sv]=await Promise.all([sb.from('settings').select('*').single(),sb.rpc('people'),sb.from('members').select('chat_id').eq('user_id',me),sb.rpc('my_chats'),sb.from('blocks').select('blocked_id'),sb.from('stories').select('*').order('created_at'),sb.from('story_views').select('story_id').eq('user_id',me)]);
     const ids=ok(mine).map(x=>x.chat_id); let chats=[],members=[];
     if(ids.length) [chats,members]=(await Promise.all([sb.from('chats').select('*').in('id',ids).eq('official',false),sb.from('members').select('*').in('chat_id',ids)])).map(ok);
     const has=new Set(chats.map(c=>c.id)); members=members.filter(m=>has.has(m.chat_id));
-    return {meId:me,settings:ok(s),profiles:ok(p),chats,members,previews:ok(pv).filter(p=>has.has(p.chat_id)),blocks:ok(bl).map(b=>b.blocked_id)};
+    return {meId:me,settings:ok(s),profiles:ok(p),chats,members,previews:ok(pv).filter(p=>has.has(p.chat_id)),blocks:ok(bl).map(b=>b.blocked_id),stories:ok(st),sviews:ok(sv).map(v=>v.story_id)};
   },
   async messages(chat,before,since){
     let q=sb.from('messages').select('*,reactions(user_id,emoji),poll_votes(user_id,option)').eq('chat_id',chat).order('created_at',{ascending:false}).limit(50);
@@ -81,6 +81,9 @@ window.DB={
   async hide(id){ ok(await sb.from('hidden_messages').insert({user_id:me,message_id:id})); },
   async react(id,emoji){ ok(emoji?await sb.from('reactions').upsert({message_id:id,user_id:me,emoji}):await sb.from('reactions').delete().eq('message_id',id).eq('user_id',me)); },
   async member(chat,o){ ok(await sb.from('members').update(o).eq('chat_id',chat).eq('user_id',me)); },
+  async addStory(o,file,onp){ if(file){ o.file_path=`story/${me}/${o.id}.${ext(file,file.name)}`; await upload(o.file_path,file,onp); } const r=await sb.from('stories').insert({...o,user_id:me}); if(r.error&&file) await drop([o.file_path]); ok(r); },
+  async delStory(s){ ok(await sb.from('stories').delete().eq('id',s.id)); if(s.file_path) await drop([s.file_path]); }, viewStory:s=>rpc('view_story',{s}),
+  storyViews:async id=>ok(await sb.from('story_views').select('user_id,at').eq('story_id',id).order('at',{ascending:false})),
   findUser:u=>rpc('find_user',{u}),
   startDirect:u=>rpc('start_direct',{other:u}),
   createGroup:(t,ids)=>rpc('create_group',{t,ids}),
@@ -99,13 +102,12 @@ window.DB={
     stats:()=>rpc('admin_stats'),
     log:async()=>ok(await sb.from('audit_log').select('*').order('id',{ascending:false}).limit(100)),
     chats:async()=>{ const [c,m]=await Promise.all([sb.from('chats').select('*').eq('official',false).order('last_message_at',{ascending:false}).limit(500),sb.from('members').select('chat_id,user_id').limit(5000)]); const mm=ok(m); return ok(c).map(x=>({...x,users:mm.filter(y=>y.chat_id===x.id).map(y=>y.user_id)})); },
-    view:c=>rpc('log_oversight',{c}), removeChat:async c=>drop(await rpc('admin_delete_chat',{c})),
-    settings:async o=>{ ok(await sb.from('settings').update(o).eq('id',1)); }
+      settings:async o=>{ ok(await sb.from('settings').update(o).eq('id',1)); }
   },
   listen(fn){
     if(chan) sb.removeChannel(chan);
     chan=sb.channel('db');
-    for(const table of ['messages','members','reactions','chats','profiles','settings','poll_votes','calls']) chan.on('postgres_changes',{event:'*',schema:'public',table},p=>fn(table,p.eventType,p.new,p.old));
+    for(const table of ['messages','members','reactions','chats','profiles','settings','poll_votes','calls','stories']) chan.on('postgres_changes',{event:'*',schema:'public',table},p=>fn(table,p.eventType,p.new,p.old));
     let was=false; chan.subscribe(s=>{ fn('rt',s==='SUBSCRIBED'); if(s==='SUBSCRIBED'){ if(was) fn('resync'); was=true; } });
   },
   watchTyping(chat,fn){ if(tch) sb.removeChannel(tch); tch=null; tchId=chat; if(!chat) return; tch=sb.channel('chat:'+chat,{config:{private:true}}).on('broadcast',{event:'t'},p=>fn(p.payload.u)); tch.subscribe(); },
