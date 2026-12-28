@@ -79,3 +79,22 @@ function callEvent(ev,n){ if(ev==='INSERT'){ if(n.callee===S.meId&&n.status==='r
 function hangup(){ const c=call; if(!c) return; shut(); if(c.id) DB.endCall(c.id).catch(()=>{}); }
 function shut(){ const c=call; call=null; beep(); if(c){ [c.t,c.w].forEach(clearTimeout); [c.k,c.r].forEach(clearInterval); c.stream?.getTracks().forEach(t=>t.stop()); c.pc?.close(); c.sig?.close(); } $('#call')?.remove(); }
 addEventListener('pagehide',()=>{ if(call) hangup(); });
+
+// ---------- install screen ----------
+{
+const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), android=/Android/.test(ua), inApp=/FBAN|FBAV|FB_IAB|Instagram|Telegram|Snapchat|musical_ly|TikTok|Line\/|; wv\)/.test(ua);
+const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+let skipped=false; try{ skipped=sessionStorage.getItem('wasl-skip')==='1'; }catch{}
+const name=ADMIN?'إدارة وصل':'وصل', close=()=>$('#inst')?.remove();
+const steps=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+function screen(html){ let e=$('#inst'); if(!e){ e=document.createElement('div'); e.id='inst'; e.setAttribute('role','dialog'); e.setAttribute('aria-label','تثبيت التطبيق'); document.body.append(e); }
+  e.innerHTML=`<div class="iw"><img src="icon-192.png" alt=""><h1>${name}</h1>${html}</div><button id="iskip">أكمل من المتصفح بدون تثبيت</button>`; $('#iskip').onclick=ev=>{ ev.stopPropagation(); try{ sessionStorage.setItem('wasl-skip','1'); }catch{} close(); }; return e; }
+const done=()=>{ screen('<p>تم التثبيت. افتح التطبيق من الشاشة الرئيسية وسجّل دخولك منه.</p>').onclick=null; };
+async function ask1(){ const a=installAsk; if(!a) return; installAsk=null; const b=$('#inst .primary'); if(b) b.disabled=true; try{ await a.prompt(); if((await a.userChoice).outcome==='accepted') return screen('<p>جاري التثبيت…</p>').onclick=null; }catch(e){ console.warn(e); } manual(); }
+function oneTap(){ screen('<p>ثبّته على جهازك بلمسة وحدة</p><button class="primary">ثبّت التطبيق</button>').onclick=ask1; }
+function manual(){ const dots='اضغط ⋮ بأعلى المتصفح'; const e=ios?screen('<p>ثبّته على الآيفون بثلاث خطوات</p>'+steps(['اضغط زر المشاركة <svg viewBox="0 0 24 24" aria-label="مشاركة"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg> (وإذا ما تشوفه، اضغط ⋯ أول)','اختر «إضافة إلى الشاشة الرئيسية»','اضغط «إضافة»، وافتح التطبيق من الشاشة'])):screen('<p>ثبّته على جهازك</p>'+steps([dots,'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»','افتح التطبيق من الشاشة الرئيسية'])+'<p class="sm">إذا مثبّته من قبل، افتحه من الشاشة الرئيسية.</p>'); e.onclick=null; }
+function outside(){ const u=location.host+location.pathname; screen(android?`<p>هذا المتصفح ما يثبّت التطبيقات. افتحه بكروم:</p><a class="primary" href="intent://${esc(u)}#Intent;scheme=https;package=com.android.chrome;end">افتح بكروم وثبّت</a>`:'<p>هذا المتصفح ما يثبّت التطبيقات</p>'+steps(['اضغط ⋯ واختر «فتح بالمتصفح» أو «Safari»','تطلعلك خطوات التثبيت هناك'])).onclick=null; }
+window.installReady=()=>{ if(!standalone&&!skipped&&!inApp) oneTap(); };
+addEventListener('appinstalled',done);
+if(!standalone&&!skipped){ if(inApp) outside(); else if(ios) manual(); else if(installAsk) oneTap(); else if(android) setTimeout(()=>{ if(!installAsk&&!$('#inst')) manual(); },3500); }
+}

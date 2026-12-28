@@ -1,3 +1,5 @@
+// kept early: the browser offers installation once, right after the page loads
+let installAsk=null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installAsk=e; window.installReady?.(); });
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const ADMIN=!!window.WASL_ADMIN;
 const root=$('#root'), dlg=$('#dlg');
@@ -133,8 +135,9 @@ const markRead=()=>{ const p=prev(cur); if(p) p.unread=0; const m=mem(cur); if(!
 const FILT={all:'الكل',unread:'غير مقروءة',direct:'خاصة',group:'مجموعات',channel:'قنوات'};
 function shell(){
   document.title=S.settings.app_name+(ADMIN?' · الإدارة':'');
+  if(!isAdm()&&filter!=='unread') filter='all';
   if(ADMIN){ if(!over) return panel(); root.innerHTML='<div class="shell solo open"><main class="main" id="main"></main></div>'; return openChat(over,true); }
-  root.innerHTML=`<div class="shell"><aside class="side"><header class="bar"><h1>${esc(S.settings.app_name)}</h1><button class="ic" data-a="new" aria-label="محادثة جديدة">${ic('plus')}</button><button class="ic" data-a="profile" aria-label="حسابي والإعدادات">${ic('more')}</button></header><div class="find"><input id="q" type="search" placeholder="ابحث عن شخص أو رسالة" value="${esc(q)}"></div><div class="chips">${Object.entries(FILT).map(([k,v])=>`<button data-f="${k}" class="${k===filter?'on':''}">${v}</button>`).join('')}</div><div class="list" id="list"></div></aside><main class="main" id="main"></main></div>`;
+  root.innerHTML=`<div class="shell"><aside class="side"><header class="bar"><h1>${esc(S.settings.app_name)}</h1><button class="ic" data-a="new" aria-label="محادثة جديدة">${ic('plus')}</button><button class="ic" data-a="profile" aria-label="حسابي والإعدادات">${ic('more')}</button></header><div class="find"><input id="q" type="search" placeholder="ابحث عن شخص أو رسالة" value="${esc(q)}"></div><div class="chips">${Object.entries(FILT).filter(([k])=>isAdm()||k==='all'||k==='unread').map(([k,v])=>`<button data-f="${k}" class="${k===filter?'on':''}">${v}</button>`).join('')}</div><div class="list" id="list"></div></aside><main class="main" id="main"></main></div>`;
   $$('[data-f]').forEach(b=>b.onclick=()=>{ filter=b.dataset.f; $$('[data-f]').forEach(x=>x.classList.toggle('on',x===b)); list(); });
   let t; $('#q').oninput=e=>{ q=e.target.value.trim(); found=[]; list(); clearTimeout(t); if(q.length>1) t=setTimeout(async()=>{ const v=q; try{ const f=await DB.findAll(v); if(v===q){ found=f.filter(m=>chat(m.chat_id)); list(); } }catch{} },350); };
   list(); cur?openChat(cur):blank();

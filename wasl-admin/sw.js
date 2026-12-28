@@ -1,5 +1,5 @@
 // The app opens from its saved copy at once and refreshes it in the background. Never stores messages or media.
-const V='wasl-2',F=['./','app.css','app.js','extra.js','live.js','supabase.js','icon-192.png'].concat(/admin/.test(location.pathname)?['admin.js']:[]);
+const V='wasl-3',F=['./','app.css','app.js','extra.js','live.js','supabase.js','icon-192.png'].concat(/admin/.test(location.pathname)?['admin.js']:[]);
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V+location.pathname).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
