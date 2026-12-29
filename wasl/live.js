@@ -63,6 +63,8 @@ window.DB={
   async block(u,on){ ok(on?await sb.from('blocks').insert({user_id:me,blocked_id:u}):await sb.from('blocks').delete().eq('user_id',me).eq('blocked_id',u)); },
   scheduled:async()=>ok(await sb.from('scheduled').select('*').order('send_at')), async schedule(chat_id,body,send_at){ ok(await sb.from('scheduled').insert({chat_id,sender_id:me,body,send_at})); }, async unschedule(id){ ok(await sb.from('scheduled').delete().eq('id',id)); },
   startCall:(c,v)=>rpc('start_call',{c,v}), answerCall:i=>rpc('answer_call',{i}), endCall:i=>rpc('end_call',{i}),
+  callState:async i=>ok(await sb.from('calls').select('status').eq('id',i).maybeSingle())?.status,
+  async relay(){ const {data,error}=await sb.functions.invoke('turn'); if(error) throw new Error('relay'); return data?.iceServers||[]; },
   pendingCall:async()=>ok(await sb.from('calls').select('*').eq('callee',me).eq('status','ringing').gt('created_at',new Date(Date.now()-45e3).toISOString()).limit(1))[0],
   signal(id,fn,ready){ const c=sb.channel('call:'+id,{config:{private:true}}).on('broadcast',{event:'s'},p=>p.payload.u!==me&&fn(p.payload)); c.subscribe(s=>s==='SUBSCRIBED'&&ready()); return {send:o=>c.send({type:'broadcast',event:'s',payload:{...o,u:me}}),close:()=>sb.removeChannel(c)}; },
   async pushKey(){ const {data,error}=await sb.functions.invoke('push',{body:{action:'key'}}); if(error) throw new Error('server'); return data.key; }, savePush:(e,p,a)=>rpc('save_push',{e,p,a}), dropPush:e=>rpc('drop_push',{e}),
