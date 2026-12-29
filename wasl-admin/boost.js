@@ -27,14 +27,14 @@ async function prefetch(){ if(fetching||ADMIN||lite()) return; fetching=true; tr
   for(const p of l){ if(!S||p.chat_id===cur) continue; const c=cache.get(p.chat_id)||await KV.get('m:'+p.chat_id); if(c?.some(m=>m.id===p.last.id)) continue; const r=await DB.messages(p.chat_id,null,mem(p.chat_id)?.cleared_at); if(p.chat_id!==cur) saveChat(p.chat_id,r.rows); } }catch{} fetching=false; }
 
 // ---------- outbox: a message is never lost, it leaves when the network allows ----------
-let out=[], pumpT, back2=0; const lanes=[false,false];
+let out=[], pumpT, back2=0; const puts=new Map(); const lanes=[false,false];
 const outOf=id=>out.filter(m=>m.chat_id===id), withOut=(id,l)=>{ const o=outOf(id).filter(m=>!l.some(x=>x.id===m.id)); return [...l.filter(x=>!x.pending&&!x.failed),...o]; };
 // a message that was sent while the chat was still loading is not in the loaded page yet: keep it on screen
 const late=(id,l)=>{ const t=l.length?new Date(l.at(-1).created_at):0; return [...l,...rows.filter(x=>x.chat_id===id&&!x.pending&&!x.failed&&new Date(x.created_at)>t&&!l.some(y=>y.id===x.id))]; };
 async function loadOut(){ const l=(await KV.all())||[]; out=l.filter(m=>m.sender_id===S.meId).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(m=>({...m,pending:!m.failed,local:m._f?URL.createObjectURL(m._f):undefined})); }
 const setPrev=m=>{ const {_f,local,...l}=m, p=prev(m.chat_id); if(p.chat_id){ if(!p.last||p.last.id===l.id||l.created_at>=p.last.created_at) p.last=l; } else S.previews.push({chat_id:m.chat_id,last:l,unread:0}); };
 async function push(o,file){ const m={id:crypto.randomUUID(),chat_id:cur,sender_id:S.meId,body:'',created_at:new Date().toISOString(),reactions:[],pending:true,...o}; if(file){ m.local=URL.createObjectURL(file); m.file_size=file.size; m._f=file; }
-  rows.push(m); out.push(m); setPrev(m); sepAt=null; msgs(); toEnd(); list(); const {local,...r}=m; await KV.put(r); pump(); }
+  rows.push(m); out.push(m); setPrev(m); sepAt=null; msgs(); toEnd(); setTimeout(list); const {local,...r}=m; puts.set(m.id,KV.put(r)); pump(); }
 function deliver(m){ const o=out.find(x=>x.id===m.id); if(!o) return; o.failed=false; o.pending=true; if(cur===o.chat_id){ const i=rows.findIndex(x=>x.id===o.id); if(i>=0) rows[i]=o; msgs(); } pump(); }
 function pump(){ clearTimeout(pumpT); lane(0); lane(1); }
 async function lane(k){ if(lanes[k]||!S||ADMIN) return; lanes[k]=true;
@@ -44,7 +44,7 @@ async function lane(k){ if(lanes[k]||!S||ADMIN) return; lanes[k]=true;
       console.warn(e); m.failed=true; m.pending=false; const {local,...r}=m; KV.put(r); toast(say(e)); if(cur===m.chat_id) msgs(); list(); } } }
   finally{ lanes[k]=false; } }
 async function sendOne(m){ const {local,_f,pending,failed,...row}=m; const r=await DB.send(row,_f,p=>{ const e=$(`[data-pg="${m.id}"]`); if(e) e.textContent=Math.round(p*100)+'%'; }); if(!S) return;
-  out=out.filter(x=>x.id!==m.id); KV.del(m.id); if(_f&&(m.kind==='image'||m.kind==='voice')) putMedia(r.file_path,_f);
+  out=out.filter(x=>x.id!==m.id); Promise.resolve(puts.get(m.id)).catch(()=>{}).then(()=>{ puts.delete(m.id); KV.del(m.id); }); if(_f&&(m.kind==='image'||m.kind==='voice')) putMedia(r.file_path,_f);
   const n={...r,local}; if(cur===m.chat_id){ const i=rows.findIndex(x=>x.id===m.id); if(i>=0) rows[i]={...n,reactions:rows[i].reactions||[],poll_votes:rows[i].poll_votes||[]}; const s=bottom(); msgs(); if(s) toEnd(); saveChat(cur,rows); } else stash(r); setPrev(r); list(); }
 
 // ---------- photos and voice notes are downloaded once ----------
@@ -89,15 +89,32 @@ async function vPlay(e,auto){ const id=e.dataset.v, a=vp.a||(vp.a=new Audio()); 
   a.src=u; a.defaultPlaybackRate=a.playbackRate=vp.r; a.preservesPitch=true; a.onplay=vLoop; a.onpause=vPaint; a.onerror=()=>{ if(vp.id===id){ vp.id=null; vPaint(); toast('ما اشتغل الصوت على هذا الجهاز'); } };
   a.onended=()=>{ const i=rows.findIndex(m=>m.id===id), m=rows[i], n=rows[i+1]; vp.id=null; vPaint(); if(m&&n&&n.kind==='voice'&&!n.deleted_at&&n.sender_id===m.sender_id){ const x=$(`.vm[data-v="${CSS.escape(n.id)}"]`); if(x) vPlay(x,true); } };
   a.play().catch(x=>{ if(x.name==='NotAllowedError'){ vp.id=null; vPaint(); if(!auto) toast('اضغط مرة ثانية حتى يشتغل'); } }); }
-addEventListener('click',ev=>{ if(sel1||!S) return; const t=ev.target, vm=t.closest?.('.vm'), rp=t.closest?.('[data-rp]'), fp=t.closest?.('[data-fp]'), cb=t.closest?.('[data-cbk]'); if(!(vm||rp||cb||fp)) return; if(vm&&!t.closest('button,.vw')) return; ev.stopPropagation(); ev.preventDefault();
+addEventListener('click',ev=>{ if(sel1||!S) return; const t=ev.target, vm=t.closest?.('.vm'), rp=t.closest?.('[data-rp]'), sv=t.closest?.('[data-sv]'), fp=t.closest?.('[data-fp]'), cb=t.closest?.('[data-cbk]'); if(!(vm||rp||cb||fp||sv)) return; if(vm&&!t.closest('button,.vw')) return; ev.stopPropagation(); ev.preventDefault();
   if(fp){ const m=rows.find(r=>r.id===fp.dataset.fp); if(m) forward(m); return; }
+  if(sv){ const m=rows.find(r=>r.id===sv.dataset.sv); if(m) run(()=>saveFiles([m]),sv); return; }
   if(cb) return startCall(cb.dataset.cbk==='1'); if(rp){ const m=rows.find(r=>r.id===rp.dataset.rp); if(!m||!$('#txt')) return; reply=m; editing=null; ctx(); $('#txt').focus(); return; }
   if(t.closest('.vr')){ vp.r=RATE[(RATE.indexOf(vp.r)+1)%RATE.length]; if(vp.a) vp.a.playbackRate=vp.r; return vPaint(); }
   const w=t.closest('.vw'); if(w&&vp.id===vm.dataset.v&&vp.a){ const b=w.getBoundingClientRect(), d=isFinite(vp.a.duration)&&vp.a.duration||+vm.dataset.d; vp.a.currentTime=Math.max(0,Math.min(d-.1,(ev.clientX-b.left)/b.width*d)); return vPaint(); } vPlay(vm); },true);
 
-// ---------- iPhone keyboard: it slides the whole page up and hides the chat's top bar ----------
-if(window.visualViewport){ const v=visualViewport, h=document.documentElement; let on=false; const fit=()=>{ const kb=v.scale<1.05&&innerHeight-v.height>120&&(document.activeElement?.isContentEditable||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')); if(!kb&&!on) return; on=kb; h.classList.toggle('kb',kb); root.style.height=kb?Math.round(v.height)+'px':''; root.style.top=kb?Math.round(v.offsetTop)+'px':''; if(!kb&&scrollY) scrollTo(0,0); if(pinned&&$('#ms')) toEnd(); };
-  v.addEventListener('resize',fit); v.addEventListener('scroll',fit); addEventListener('focusout',()=>setTimeout(fit,120)); addEventListener('focusin',()=>[80,350].forEach(t=>setTimeout(fit,t))); }
+// ---------- iPhone keyboard ----------
+// iOS slides the page up instead of shrinking it, and its innerHeight shrinks with the keyboard too. So the full height is remembered
+// while no box is focused, and the app is pinned to the part of the screen that is really visible: name on top, box right above the keys.
+if(window.visualViewport){ const v=visualViewport, h=document.documentElement; let on=false, full=0, wide=0, till=0, raf=0; const typing=()=>{ const a=document.activeElement; return !!a&&!dlg.open&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName)); };
+  const fit=()=>{ if(wide!==v.width){ wide=v.width; full=0; } full=Math.max(full,h.clientHeight,typing()?0:v.height); const kb=v.scale<1.05&&typing()&&full-v.height>120; if(!kb&&!on) return; const was=on; on=kb; if(was!==kb) h.classList.toggle('kb',kb);
+    const H=kb?Math.round(v.height)+'px':'', T=kb?Math.max(0,Math.round(v.offsetTop))+'px':''; if(scrollY) scrollTo(0,0); if(root.style.height===H&&root.style.top===T) return; root.style.height=H; root.style.top=T; if(pinned&&$('#ms')) toEnd(); };
+  const follow=()=>{ fit(); raf=performance.now()<till?requestAnimationFrame(follow):0; }, go=()=>{ till=performance.now()+750; if(!raf) raf=requestAnimationFrame(follow); };
+  v.addEventListener('resize',go); v.addEventListener('scroll',go); addEventListener('focusin',go); addEventListener('focusout',go); fit(); }
+// pressing a button beside the box keeps the keyboard open
+addEventListener('mousedown',e=>{ if(e.target.closest?.('.comp button,.sd button,.ctx button')&&document.activeElement?.id==='txt') e.preventDefault(); });
+
+// ---------- photo viewer: pinch or double tap to zoom, slide sideways for the next photo, down to close ----------
+function zoomer(img,m,after){ const l=after||!rows.some(r=>r.id===m.id)?[m]:rows.filter(r=>r.kind==='image'&&!r.deleted_at&&!/^sticker/.test(r.file_name||'')), at=l.findIndex(r=>r.id===m.id), P=new Map(); let k=1,x=0,y=0,s=null,tap=0; const put=t=>{ img.style.transition=t?'transform .18s':'none'; img.style.transform=`translate(${x}px,${y}px) scale(${k})`; };
+  const two=()=>{ const [a,b]=[...P.values()]; return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}; }, start=()=>{ s=P.size>1?{...two(),k,x0:x,y0:y,two:true}:P.size?{...[...P.values()][0],x0:x,y0:y,t:Date.now()}:null; };
+  img.draggable=false; img.onpointerdown=e=>{ img.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY}); start(); };
+  img.onpointermove=e=>{ if(!P.has(e.pointerId)||!s) return; P.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(s.two){ const n=two(); k=Math.min(5,Math.max(1,s.k*n.d/s.d)); x=s.x0+n.x-s.x; y=s.y0+n.y-s.y; } else{ x=s.x0+e.clientX-s.x; y=s.y0+e.clientY-s.y; if(k===1&&y<0) y=0; } put(); };
+  const end=e=>{ if(!P.delete(e.pointerId)) return; const o=s; if(P.size) return start(); s=null; if(k<=1.02){ const dx=x,dy=y; k=1; x=y=0; if(o&&!o.two&&e.type==='pointerup'){ if(dy>110&&dy>Math.abs(dx)) return after?after():dlg.close(); if(Math.abs(dx)>70&&Math.abs(dx)>dy){ const n=l[at+(dx<0?1:-1)]; if(n) return openFile(n); } if(Math.hypot(dx,dy)<8){ if(Date.now()-tap<320){ k=2.5; tap=0; } else tap=Date.now(); } } }
+    else if(o&&!o.two&&Math.hypot(x-o.x0,y-o.y0)<8){ if(Date.now()-tap<320){ k=1; x=y=0; tap=0; } else tap=Date.now(); } put(1); };
+  img.onpointerup=img.onpointercancel=end; for(const j of [1,-1]) if(l[at+j]?.file_path) mediaUrl(l[at+j].file_path).catch(()=>{}); }
 
 // ---------- the app updates itself ----------
 let fresh=false, forced=false;
@@ -128,10 +145,12 @@ async function saveFiles(l){ if(!l.length) return; toast('جاري التحضي�
   if(isIOS&&navigator.canShare?.({files})){ const go=()=>navigator.share({files}); try{ await go(); }catch(e){ if(e.name==='NotAllowedError'){ sheet(`<h2>جاهزة للحفظ</h2><p>اضغط الزر، ثم اختر «حفظ الصورة».</p><div class="go"><button class="primary" id="sv2">حفظ</button></div>`); $('#sv2').onclick=()=>go().then(()=>dlg.close(),()=>{}); } } return; }
   for(const f of files){ const a=document.createElement('a'), u=URL.createObjectURL(f); a.href=u; a.download=f.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),6e4); await new Promise(r=>setTimeout(r,350)); }
   toast(files.length>1?`انحفظت ${files.length} ملفات بهاتفك`:'انحفظت بهاتفك'); }
-function deleteMany(l,after){ if(!l.length) return; const all=l.filter(m=>isAdm()||(m.sender_id===S.meId&&S.settings.allow_delete)), n=l.length>1?` (${l.length})`:'';
+// In a private chat either side can delete any message for both, as in Telegram. In a group, only the sender can.
+const canDel=m=>S.settings.allow_delete&&(m.sender_id===S.meId||chat(m.chat_id)?.kind==='direct');
+function deleteMany(l,after){ if(!l.length) return; const all=l.filter(canDel), n=l.length>1?` (${l.length})`:'';
   const done=async ids=>{ stopSel(); for(const m of l) if(ids.has(m.id)) dropMedia(m.file_path); if(cur) pull(); resync(); toast('انحذفت'); after?after():dlg.close(); };
-  sheet(`<h2>حذف${n}؟</h2><p>${all.length===l.length?'اختر من وين تنحذف.':all.length?`${all.length} منها إلك وتكدر تحذفها عند الجميع، والباقي من عندك فقط.`:'هذه مرسلة من غيرك، فتنحذف من عندك فقط.'}</p>${all.length?`<button class="act danger" id="d1">${ic('bin')}حذف عند الجميع${all.length<l.length?` (${all.length})`:''}</button>`:''}${over?'':`<button class="act" id="d2">${ic('bin')}حذف من عندي فقط${n}</button>`}<div class="go"><button class="ghost" id="no">إلغاء</button></div>`);
-  $('#no').onclick=()=>after?after():dlg.close(); const each=(b,list2,f)=>run(async()=>{ const ok=new Set(); try{ for(const m of list2){ await f(m.id); ok.add(m.id); if(f===DB.hide) rows=rows.filter(r=>r.id!==m.id); else{ const x=rows.find(r=>r.id===m.id); if(x) Object.assign(x,{local:null,body:'',file_path:null,deleted_at:new Date().toISOString(),deleted_by_admin:m.sender_id!==S.meId,reactions:[]}); } } }finally{ if(ok.size){ msgs(); await done(ok); } } },b);
+  sheet(`<h2>حذف${n}؟</h2><p>${all.length===l.length?'اختر من وين تنحذف.':all.length?`${all.length} منها إلك وتكدر تحذفها عند الجميع، والباقي من عندك فقط.`:'هذه مرسلة من غيرك، فتنحذف من عندك فقط.'}</p>${all.length?`<button class="act danger" id="d1">${ic('bin')}${chat(l[0].chat_id)?.kind==='direct'?'حذف عند الطرفين':'حذف عند الجميع'}${all.length<l.length?` (${all.length})`:''}</button>`:''}${over?'':`<button class="act" id="d2">${ic('bin')}حذف من عندي فقط${n}</button>`}<div class="go"><button class="ghost" id="no">إلغاء</button></div>`);
+  $('#no').onclick=()=>after?after():dlg.close(); const each=(b,list2,f)=>run(async()=>{ const ok=new Set(); try{ for(const m of list2){ await f(m.id); ok.add(m.id); if(f===DB.hide) rows=rows.filter(r=>r.id!==m.id); else{ const x=rows.find(r=>r.id===m.id); if(x) Object.assign(x,{local:null,body:'',file_path:null,deleted_at:new Date().toISOString(),deleted_by_admin:false,reactions:[]}); } } }finally{ if(ok.size){ msgs(); await done(ok); } } },b);
   if($('#d1')) $('#d1').onclick=e=>each(e.currentTarget,all,DB.del); if($('#d2')) $('#d2').onclick=e=>each(e.currentTarget,l,DB.hide); }
 async function storage1(){ let n=0,b=0; try{ const c=await caches.open(MC); for(const k of await c.keys()){ n++; b+=(await (await c.match(k)).blob()).size; } }catch{}
   sheet(`<h2>الصور المحفوظة بالتطبيق</h2><p>${n?`${n} ملف، ${size(b)}. محفوظة حتى تفتح بدون نت.`:'ماكو صور محفوظة هسه.'}</p>${n?'<p>مسحها يفرّغ مساحة بهاتفك فقط، وتبقى بالمحادثات وتتحمل من جديد وقت تفتحها.</p>':''}<div class="go"><button class="ghost" id="no">إغلاق</button>${n?'<button class="primary" id="ya">مسح من الهاتف</button>':''}</div>`); $('#no').onclick=()=>dlg.close(); if($('#ya')) $('#ya').onclick=async()=>{ await caches.delete(MC).catch(()=>{}); mem1.clear(); dlg.close(); toast('انمسحت من الهاتف'); }; }
