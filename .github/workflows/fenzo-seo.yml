@@ -1,0 +1,22 @@
+# يحدّث صفحات كوكل كل ساعتين، ويخلي السيرفر المجاني صاحي
+name: fenzo-seo
+on: {schedule: [{cron: '17 */2 * * *'}], workflow_dispatch: {}}
+permissions: {contents: write, pages: write, actions: write}
+concurrency: fenzo-seo
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node seo/build.mjs live fenzo "$SITE"
+        env:
+          WAYN_URL: https://fmyjktgpdwjkfurzozjb.supabase.co
+          WAYN_KEY: sb_publishable_cvW4XcHGS2bIvf2j3JZTBw_4bj1GU0o
+          SITE: https://fak123123fa-lang.github.io/furqan-myapps/fenzo/
+      - env: {GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}'}
+        run: |
+          gh api -X PUT "repos/$R/actions/workflows/fenzo-seo.yml/enable" || true
+          git config user.name fenzo-bot; git config user.email bot@users.noreply.github.com
+          git add -A fenzo; if git diff --cached --quiet; then exit 0; fi
+          git commit -qm "تحديث صفحات المنتجات"; git pull -q --rebase; git push
+          gh api -X POST "repos/$R/pages/builds" || true
