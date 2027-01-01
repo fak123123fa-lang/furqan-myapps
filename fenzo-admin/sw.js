@@ -1,5 +1,5 @@
 /* يفتح التطبيق من الجهاز فوراً، ويحدّث نسخته بالخلفية */
-const V='fenzo-a-7349dc40ed',CORE=["app.css", "core.js", "config.js", "demo.js", "icon.svg", "icon-192.png", "f/taj400.woff2", "f/taj500.woff2", "f/taj700.woff2", "f/taj800.woff2", "f/inter.woff2"],SETS={"shop":["index.html","admin.js","admin.webmanifest"]};
+const V='fenzo-a-e8e1586f00',CORE=["app.css", "core.js", "config.js", "demo.js", "icon.svg", "icon-192.png", "f/taj400.woff2", "f/taj500.woff2", "f/taj700.woff2", "f/taj800.woff2", "f/inter.woff2"],SETS={"shop":["index.html","admin.js","admin.webmanifest"]};
 /* المتصفح يرفض فتح الصفحة من رد محوّل، فنحفظه كرد عادي */
 const cln=async r=>r.redirected?new Response(await r.blob(),{status:200,headers:r.headers}):r;
 const setOf=u=>SETS.shop;
