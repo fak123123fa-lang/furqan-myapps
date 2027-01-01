@@ -530,6 +530,14 @@ const auto26=()=>{try{if(sa26()||window.self!==window.top||!/^https?:/.test(loca
 document.addEventListener('bip',()=>{const e=$('.in26');if(e)sheet26()});setTimeout(()=>{if(window.BIP||ios26())auto26();else document.addEventListener('bip',()=>setTimeout(auto26,300),{once:true})},1600);addEventListener('appinstalled',()=>{window.BIP=null;ovx17();toast('تثبّت على جهازك');render()});
 const MAIN=()=>D.stores.find(s=>s.active)||D.stores[0];
 Object.assign(EN,{"تثبيت":"Install","على جهازك، ويفتح حتى بدون نت":"On your device, opens even offline","لاحقاً":"Later","تثبيت على الجهاز":"Install on this device","ينضاف مع تطبيقاتك ويفتح بضغطة.":"It joins your apps and opens in one tap.","ثبّت FENZO MALL":"Install FENZO MALL"});
+
+/* ===== أقسام يضيفها المدير، بلا حدود ===== */
+const SB27=JSON.parse(JSON.stringify(SECS));let SK27='';
+const sync27=()=>{const u=uiC(),key=JSON.stringify([u.cs,u.sb]);if(key!==SK27){SK27=key;const l=[...SB27.map(s=>[s[0],s[1],s[2]]),...(u.cs||[]).map(c=>[c.n,c.k,[]])].map(s=>[s[0],s[1],(u.sb?.[s[1]]||s[2]).map(x=>[x[0],x[1]])]);SECS.splice(0,SECS.length,...l);(u.cs||[]).forEach(c=>{if(!ART[c.k]||!/<image/.test(ART[c.k]))ART[c.k]=ART[c.a]||ART.box;DI[c.k]=DI.box})}
+ Object.entries(u.sx||{}).forEach(([k,x])=>{if(!x.iv)return;const id='bn:sx-'+k.replace(/_/g,'-'),q=id+'|'+x.iv;if(AR27[k]===q)return;AR27[k]=q;(async()=>{const v=IM[q]||await KV.get('img:'+q).catch(()=>0)||await rpc('wayn_img',{p_id:id}).catch(()=>0);if(!v){delete AR27[k];return}IM[q]=v;KV.set('img:'+q,v);ART[k]=`<image href="${esc(v)}" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>`;clearTimeout(AT27);AT27=setTimeout(()=>{if(APP==='shop'&&['home','secs'].includes(cur().v)){const y=scrollY;render();scrollTo(0,y)}},200)})()})},AR27={};let AT27;
+render=(f=>function(){try{sync27()}catch(e){}f()})(render);
+const gal27=p=>[...(p.iv?[p.id+'|'+p.iv]:[]),...(p.x?.im||[]).map(i=>'bn:'+i.id+'|'+i.iv)],gi27=k=>IM[k]?`<img src="${esc(IM[k])}" alt="">`:`<span class="art ph" data-img="${esc(k)}"></span>`;
+Object.assign(DI,{spark27:['','M16 4l2.600 8.400L27 15l-8.400 2.600L16 26l-2.600-8.400L5 15l8.400-2.600zM26 4v5M23.500 6.500h5M6 23v4M4 25h4'],prev27:DI.back,doc27:['M7 4h13l6 6v18H7z','M7 4h13l6 6v18H7zM20 4v6h6M11 16h10M11 21h10']});
 /* ===== محرّك فنزو مول : يقرأ من الجهاز أولاً، ويرسل ويستقبل بالخلفية =====
    1) كل شاشة تنفتح من ذاكرة الجهاز بدون انتظار الشبكة.
    2) كل عملية تنحفظ بطابور على الجهاز قبل ما تنرسل، وتبقى لحد ما يستلمها الخادم.
