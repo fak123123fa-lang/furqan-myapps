@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://fak123123fa-lang.github.io/furqan-myapps/fenzo/sitemap.xml
+Sitemap: https://fenzo.pages.dev/sitemap.xml
