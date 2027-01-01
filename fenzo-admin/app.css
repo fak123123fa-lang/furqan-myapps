@@ -608,3 +608,13 @@ html[dir=rtl] .pw20 input{padding-left:84px;padding-right:14px;text-align:right}
 .rp27{margin:8px 0 6px}.rp27 button{flex:1}.nv27{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}.nv27 b{font-size:16px;text-align:center}.nv27 .ib:disabled{opacity:.3}
 .tb27{padding:6px 12px 10px}.tb27 table{width:100%;border-collapse:collapse;font-size:14px}.tb27 th{font-size:12.500px;color:var(--muted);text-align:start;padding:8px 3px;border-bottom:1.500px solid var(--line)}.tb27 td{padding:9px 3px;border-bottom:1px solid var(--line);vertical-align:top}.tb27 td:first-child{line-height:1.400}.tb27 :is(th,td):not(:first-child){text-align:end;white-space:nowrap;padding-inline-start:9px}.tb27 tfoot td{color:var(--muted);border:0;padding:6px 3px}.tb27 tfoot .t td{color:var(--ink);font-weight:800;font-size:16px;border-top:1.500px solid var(--line);padding-top:10px}
 .ic27{display:flex;gap:7px;overflow-x:auto;padding:4px 0 8px}.ic27 button{flex:none;width:58px;height:58px;border-radius:15px;background:var(--sf);border:2px solid transparent;padding:6px}.ic27 .on{border-color:var(--teal);background:var(--mint)}.ic27 .art{width:100%;height:100%}
+.ph29{display:block;width:100%;height:100%;object-fit:cover}
+.g29{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:4px}
+.g29 button{display:block;min-width:0;border-radius:18px;overflow:hidden;background:#04102b;color:#fff;box-shadow:0 4px 14px #0a1c6326;transition:transform .15s}
+.g29 button:active{transform:scale(.97)}.g29 span{display:grid;place-items:center;aspect-ratio:3/2;overflow:hidden}.g29 .art{width:70%;height:90%}
+.g29 b{display:block;text-align:center;font-size:14px;font-weight:700;line-height:1.3;padding:7px 4px 9px;background:linear-gradient(#071a44,#0a2462)}
+.bn29{position:relative;height:150px;border-radius:20px;overflow:hidden;margin:6px 0 12px;background:#04102b}.bn29 .ph29{object-position:50% 60%}
+.bn29 b{position:absolute;inset-inline-start:12px;bottom:10px;color:#fff;font-size:15px;font-weight:700;padding:4px 14px;border-radius:99px;background:#071a44e0;border:1px solid #4d8dff}
+.pn22 .bn29{height:118px;margin-top:0}.pn22 .bn29 b{display:none}
+.rl29{display:block;width:64px;height:48px;border-radius:13px;overflow:hidden;background:#04102b}
+@media(min-width:700px){.g29{grid-template-columns:repeat(5,1fr)}.bn29{height:230px}.pn22 .bn29{height:200px}}
