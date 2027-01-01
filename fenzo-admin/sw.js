@@ -1,5 +1,5 @@
 /* يفتح التطبيق من الجهاز فوراً، ويحدّث نسخته بالخلفية */
-const V='fenzo-a-4b23813c61',CORE=["app.css", "core.js", "config.js", "demo.js", "icon.svg", "icon-192.png", "f/taj400.woff2", "f/taj500.woff2", "f/taj700.woff2", "f/taj800.woff2", "f/inter.woff2"],SETS={"shop":["index.html","admin.js","admin.webmanifest"]};
+const V='fenzo-a-e757d84c0a',CORE=["app.css", "core.js", "config.js", "demo.js", "icon.svg", "icon-192.png", "f/taj400.woff2", "f/taj500.woff2", "f/taj700.woff2", "f/taj800.woff2", "f/inter.woff2"],SETS={"shop":["index.html","admin.js","admin.webmanifest"]};
 const setOf=u=>SETS.shop;
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),cl=await self.clients.matchAll({includeUncontrolled:true,type:'window'});const l=new Set([...CORE,...SETS.shop]);cl.forEach(x=>setOf(x.url).forEach(f=>l.add(f)));await Promise.all([...l].map(f=>c.add(new Request(f,{cache:'reload'}))));self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('fenzo-a-')&&k!==V)await caches.delete(k);await self.clients.claim()})()));

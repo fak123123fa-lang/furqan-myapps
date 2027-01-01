@@ -36,7 +36,7 @@ ${rail('شفتها قبل شوية',(D.rv||[]).map(prod).filter(p=>act(p).length
 <button class="alert" data-a="go" data-v="want" style="margin-top:20px"><span style="color:var(--teal)">${di('find',32)}</span><span class="g"><b>ما لكيت اللي تريده؟</b><br><span class="muted">راسلنا ونوفّره إلك</span></span>${di('fwd',20)}</button>`};
 const notes=()=>D.orders.filter(o=>o.no).flatMap(o=>o.log.map(x=>[x[1],o,x[0]])).sort((a,b)=>b[0]-a[0]).slice(0,30);
 const tick=(k,x)=>`<div class="tick">${di('tick',34)}<span class="g"><b>خصم <span class="num">${k.pct}%</span></b><br><span class="muted">${esc(x.name)}، الكود <b class="num" style="color:var(--ink)">${esc(k.code)}</b></span></span><button class="btn o s" data-a="usecp" data-id="${esc(k.code)}">${CK.code===k.code?'مفعّل':'استخدمه'}</button></div>`;
-const fq=`<div class="fq"><b>مؤسسة الفرقان البرمجية</b><br>رصانة، دقة، أمان<br><a href="https://instagram.com/eng.furqan_kazem" target="_blank" rel="noopener">@eng.furqan_kazem</a></div>`;
+const fq=``;
 const prog=n=>`<div class="prog">${['الاستلام','الوقت','المراجعة'].map((x,i)=>`<span class="${i<n?'on':''}" ${i===n-1?'aria-current="step"':''}>${x}</span>`).join('')}</div>`;
 const oCard=o=>`<button class="live" style="border-color:var(--line)" data-a="track" data-id="${esc(o.id)}"><span style="color:var(--teal)">${di(ST[o.st][1],32)}</span><span class="g"><b>${esc(od26(o))}</b><br><span class="muted">${esc(ono(o))}، ${ST[o.st][0]}</span></span><b>${money(sumO(o))}</b></button>`;
 const newMsg=()=>D.threads.some(t=>t.m.some(m=>m.adm&&m.t>D.mseen));
@@ -343,7 +343,7 @@ add1:e=>{put(e.id,e.s,1);save();nav();toast('انضاف للسلة من '+store(
 document.addEventListener('scroll',e=>{if(e.target.id==='sxs')SXY=e.target.scrollTop},true);
 {const h2=hydrate;hydrate=()=>{h2();const e=$('#sxs');if(e&&SXY)e.scrollTop=SXY}}
 
-/* ===== أيقونات فرقان المجسّمة ===== */
+/* ===== أيقونات مجسّمة ===== */
 const ic=(k,c='')=>`<img class="ic13 ${c}" src="${cimg('i_'+k)}" alt="" draggable="false" decoding="async">`;
 const PH13={elec:'elec',beau:'beau',fash:'fash',home:'home',book:'book'};
 const ilS=k=>PH13[k]?ic(PH13[k]):`<img class="ic13 ph14" src="${cimg(k)}" alt="" decoding="async">`;
