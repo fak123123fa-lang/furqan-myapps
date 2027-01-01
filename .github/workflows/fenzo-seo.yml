@@ -12,7 +12,7 @@ jobs:
         env:
           WAYN_URL: https://fmyjktgpdwjkfurzozjb.supabase.co
           WAYN_KEY: sb_publishable_cvW4XcHGS2bIvf2j3JZTBw_4bj1GU0o
-          SITE: https://fak123123fa-lang.github.io/furqan-myapps/fenzo/
+          SITE: https://fenzo.pages.dev/
       - env: {GH_TOKEN: '${{ github.token }}', R: '${{ github.repository }}'}
         run: |
           gh api -X PUT "repos/$R/actions/workflows/fenzo-seo.yml/enable" || true
