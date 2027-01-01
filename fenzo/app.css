@@ -156,7 +156,7 @@ body{font-size:15px}
 @media(min-width:800px){.cir{grid-template-columns:repeat(8,1fr)}.cir.five{grid-template-columns:repeat(10,1fr)}.narrow{max-width:640px}}
 @media(max-width:350px){.ci i{width:58px;height:58px}.five .ci i{width:48px;height:48px}}
 .panel.sum{padding:16px}.deliver span{line-height:1.9}
-/* ===== هوية فينزو ===== */
+/* ===== هوية فنزو مول ===== */
 :root{--navy:#1c1d21;--navy2:#2a2c33;--teal:#1547ea;--teal-d:#0e31a3;--teal-br:#6585ed;--mint:#e8ecf8;--gold:#FFC02E;--gold-soft:#F8F5EE;--ink:#1c1d21;--muted:#5d616f;--line:#e7e8eb;--bg:#f5f6f7;--red:#D42F2B;--r:18px;--grad:linear-gradient(135deg,#1547ea,#0c2886);--sh:0 3px 14px #1c1d2110}
 body{font-family:"Inter Variable",Tajawal,Tahoma,Arial,sans-serif;line-height:1.55;font-size:16px}
 h1,h2,h3{font-weight:700}h2{font-size:19px}.muted{font-size:14px}
@@ -563,3 +563,5 @@ html[dir=rtl] .fw22{left:auto;right:7px}html[dir=ltr] .fw22{right:auto;left:7px}
 .nx23{list-style:none;margin:16px 0 0;padding:4px 16px;border-radius:20px;background:var(--sf)}.nx23 li{display:flex;align-items:center;gap:12px;min-height:54px;font-size:15px}.nx23 li+li{border-top:1px solid var(--line)}.nx23 .di{color:var(--teal);flex:none}
 .ws23{display:grid;gap:8px;margin-top:12px;padding:12px;border-radius:18px;background:#E9E2D8}.ws23>div{background:#fff;color:#17181c;border-radius:4px 14px 14px 14px;padding:9px 12px 5px;max-width:92%;box-shadow:0 1px 2px #0002}.ws23 p{margin:0;font-size:14.500px;line-height:1.600}.ws23 small{display:block;text-align:end;color:#667;font-size:12.500px}
 @media(prefers-reduced-motion:reduce){.dn23 i{animation:none}}
+#fo23 .btn{margin-top:14px}
+.fz19 i,.el20 b i,b.en i{font-style:normal;font-weight:700;font-size:.56em;letter-spacing:.16em;color:var(--teal);margin-inline-start:.45em;vertical-align:.04em}.el20 b i,.mh20 .fz19 i,b.en i{color:#FFB81F}.el20 b{white-space:nowrap}.el20 b{font-size:36px}.rs23{gap:12px}#fo23 .btn{margin-top:16px!important}
