@@ -407,7 +407,7 @@ ${s[2].map(x=>[x,all.filter(p=>p.sub===x[0])]).filter(x=>x[1].length).map(([x,l]
 V.secs=()=>`<div class="top sc15"><div class="wrap bar"><button class="ib rd" data-a="back" aria-label="رجوع">${di('back',22)}</button><h1>الأقسام</h1><button class="ib rd" data-a="sfind" aria-label="بحث">${di('find',22)}</button></div></div><div class="sxw s15"><aside class="sxs" id="sxs" aria-label="الأقسام">${[['','offers','تخفيضات وعروض'],...secV().map(x=>[x[1],SIC[x[1]],x[0]])].map(x=>`<button class="${SXI===x[0]?'on':''}" ${SXI===x[0]?'aria-current="true"':''} data-a="sct" data-id="${x[0]}">${di(x[1],31)}<span>${x[2]}</span></button>`).join('')}</aside><div class="sxc" id="sxc">${body15()}</div></div>`;
 
 /* ===== تطبيق إعدادات الإدارة عند الزبون ===== */
-const off16=k=>(uiC().off||[]).includes(k),stop16=()=>!!uiC().stop?.on;
+const off16=k=>k==='stores'||(uiC().off||[]).includes(k),stop16=()=>!!uiC().stop?.on;
 const STP=()=>uiC().stop?.t||'وقفنا استقبال الطلبات مؤقتاً، جرّب بعد شوية';
 const note16=()=>`${stop16()?`<div class="nt16 st" role="status">${di('clock',24)}<span>${esc(STP())}</span></div>`:''}${uiC().note?.on&&uiC().note.t?`<div class="nt16" role="status">${di('bell',24)}<span>${esc(uiC().note.t)}</span></div>`:''}`;
 A.bn=e=>{const [k,v]=String(e.id).split(/:(.*)/);if(k==='sec'){const s=SECS.find(x=>x[1]===v);if(s)A.sec({id:s[0]})}else if(k==='shop'){if(D.stores.some(s=>s.id===v))A.shop({id:v})}else if(['offers','secs','stores','fresh','want'].includes(k))go(k)};

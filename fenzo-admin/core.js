@@ -538,6 +538,9 @@ const sync27=()=>{const u=uiC(),key=JSON.stringify([u.cs,u.sb,u.nm,u.rm]);if(key
 render=(f=>function(){try{sync27()}catch(e){}f()})(render);
 const gal27=p=>[...(p.iv?[p.id+'|'+p.iv]:[]),...(p.x?.im||[]).map(i=>'bn:'+i.id+'|'+i.iv)],gi27=k=>IM[k]?`<img src="${esc(IM[k])}" alt="">`:`<span class="art ph" data-img="${esc(k)}"></span>`;
 Object.assign(DI,{spark27:['','M16 4l2.600 8.400L27 15l-8.400 2.600L16 26l-2.600-8.400L5 15l8.400-2.600zM26 4v5M23.500 6.500h5M6 23v4M4 25h4'],prev27:DI.back,doc27:['M7 4h13l6 6v18H7z','M7 4h13l6 6v18H7zM20 4v6h6M11 16h10M11 21h10']});
+
+/* صفحات التعديل ما ترجع ترسم نفسها وأنت تكتب */
+soft=(f=>function(){if(ready&&['a_prod','a_nsec','a_sec1','a_story','a_shop','a_coupons','a_text'].includes(cur().v)){nav();return}f()})(soft);
 /* ===== محرّك فنزو مول : يقرأ من الجهاز أولاً، ويرسل ويستقبل بالخلفية =====
    1) كل شاشة تنفتح من ذاكرة الجهاز بدون انتظار الشبكة.
    2) كل عملية تنحفظ بطابور على الجهاز قبل ما تنرسل، وتبقى لحد ما يستلمها الخادم.
